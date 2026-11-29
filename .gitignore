@@ -2,4 +2,10 @@ venv/
 __pycache__/
 *.pyc
 .DS_Store
-*.db
+.pytest_cache/
+venv/
+__pycache__/
+.pytest_cache/
+.DS_Store
+.agents/
+.claude/
