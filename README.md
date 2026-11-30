@@ -19,7 +19,7 @@ ParkUGB Monitor 2.0 muestra en tiempo real el estado de cada espacio de parqueo 
 - **5 tipos de inicio de sesión:** estudiante, docente, vigilante, monitoreo y administrador. Cada rol ve solo las opciones de su menú lateral. Las contraseñas se guardan con PBKDF2-SHA256 y sal.
 - **Panel en vivo** (actualiza cada 2 s) con KPIs, porcentaje de ocupación por zona y alertas.
 - **Zonas y capacidad:** A Auditorio (40), B Edificio Hugo Lindo (50), C Edificio Gerardo Barrios (150), **D Motocicletas (30)**, E Edificio de enfermería (100) y F Zona de espera (40).
-- **Espacios prioritarios:** discapacidad ♿ y embarazadas 🤰 (fijos, no se reservan). Los docentes no tienen espacios propios: la prioridad son estudiantes, visitas, discapacidad y embarazadas.
+- **Espacios prioritarios:** discapacidad  y embarazadas  (fijos, no se reservan). Los docentes no tienen espacios propios: la prioridad son estudiantes, visitas, discapacidad y embarazadas.
 - **Reservas exclusivas para visitas:** el vigilante toca en el mapa el espacio que quiere reservar y llena el formulario (visita, documento, placa, motivo, duración). Hay registro histórico, estados (Reservada, En curso, Finalizada, Cancelada) y descarga en CSV.
 - **Mantenimiento y construcción:** monitoreo y administrador marcan rangos de espacios (por ejemplo, zona C del 1 al 4). Salen en amarillo con «EN MANTENIMIENTO», dejan de contarse como disponibles y se muestran en una alerta del panel. Se guardan en la base de datos.
 - **Registro manual de entradas y salidas** por zona y categoría (vigilantes).
