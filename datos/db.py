@@ -1,4 +1,4 @@
-"""Persistencia en SQLite: usuarios, reservas, mantenimientos, historial y eventos.
+"""Persistencia en SQLite: usuarios, reservas, mantenimientos, excursiones, historial y eventos.
 
 Si ocurre un error de base de datos, las funciones no detienen la aplicación:
 devuelven False/None (escritura) o una lista vacía (lectura) y registran el error.
@@ -25,6 +25,10 @@ CREATE TABLE IF NOT EXISTS reservas (
 CREATE TABLE IF NOT EXISTS mantenimientos (
     id INTEGER PRIMARY KEY AUTOINCREMENT, creado TEXT NOT NULL, zona TEXT NOT NULL, desde INTEGER NOT NULL,
     hasta INTEGER NOT NULL, motivo TEXT NOT NULL, estado TEXT NOT NULL, registrado_por TEXT NOT NULL, finalizado TEXT);
+CREATE TABLE IF NOT EXISTS excursiones (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, creada TEXT NOT NULL, docente TEXT NOT NULL, usuario TEXT NOT NULL, destino TEXT NOT NULL,
+    asignatura TEXT, fecha TEXT NOT NULL, hora_salida TEXT NOT NULL, hora_regreso TEXT NOT NULL, buses INTEGER NOT NULL,
+    estudiantes INTEGER NOT NULL, notas TEXT, estado TEXT NOT NULL);
 """
 
 
@@ -50,6 +54,9 @@ def crear_tablas():
     try:
         with closing(sqlite3.connect(RUTA)) as conn:
             conn.executescript(ESQUEMA)
+            columnas = {f[1] for f in conn.execute("PRAGMA table_info(reservas)")}
+            if "fecha" not in columnas:                       # bases de datos creadas antes de las reservas por día
+                conn.execute("ALTER TABLE reservas ADD COLUMN fecha TEXT")
             conn.commit()
         return True
     except sqlite3.Error as err:
@@ -116,6 +123,15 @@ def crear_reserva(d):
          d["motivo"], d["zona"], d["espacio"], d["horas"], "Reservada", d["vigilante"]), insertar=True)
 
 
+def crear_reserva_simple(nombre, fecha, zona, espacio, registrado_por):
+    """Reserva con solo lo necesario: nombre, día y espacio asignado. Los demás campos de la tabla quedan con valores neutros."""
+    vehiculo = "Moto" if zona == "D" else "Carro"
+    return _ejecutar(
+        "INSERT INTO reservas (creada, visitante, documento, telefono, vehiculo, placa, visita_a, motivo, zona, espacio, horas, estado, vigilante, fecha)"
+        " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        (ahora(), nombre, "-", "", vehiculo, "-", "-", nombre, zona, espacio, 0, "Reservada", registrado_por, fecha), insertar=True)
+
+
 def actualizar_estado_reserva(reserva_id, estado):
     return _ejecutar("UPDATE reservas SET estado = ? WHERE id = ?", (estado, reserva_id))
 
@@ -144,3 +160,23 @@ def obtener_mantenimientos(limite=200):
 
 def obtener_mantenimientos_activos():
     return _ejecutar("SELECT * FROM mantenimientos WHERE estado = 'Activo' ORDER BY zona, desde", consulta=True)
+
+
+# ---------- excursiones (buses en la calle) ----------
+def crear_excursion(d):
+    return _ejecutar(
+        "INSERT INTO excursiones (creada, docente, usuario, destino, asignatura, fecha, hora_salida, hora_regreso, buses, estudiantes, notas, estado)"
+        " VALUES (?,?,?,?,?,?,?,?,?,?,?,'Programada')",
+        (ahora(), d["docente"], d["usuario"], d["destino"], d.get("asignatura", ""), d["fecha"], d["hora_salida"], d["hora_regreso"],
+         d["buses"], d["estudiantes"], d.get("notas", "")), insertar=True)
+
+
+def actualizar_estado_excursion(excursion_id, estado):
+    return _ejecutar("UPDATE excursiones SET estado = ? WHERE id = ?", (estado, excursion_id))
+
+
+def obtener_excursiones(desde=None, limite=300):
+    """Excursiones ordenadas por fecha y hora; con `desde` (AAAA-MM-DD) solo las de ese día en adelante."""
+    if desde:
+        return _ejecutar("SELECT * FROM excursiones WHERE fecha >= ? ORDER BY fecha, hora_salida LIMIT ?", (desde, limite), consulta=True)
+    return _ejecutar("SELECT * FROM excursiones ORDER BY fecha DESC, hora_salida LIMIT ?", (limite,), consulta=True)

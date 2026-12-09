@@ -51,16 +51,53 @@ CSS = """<style>
 .slots {display:grid; grid-template-columns:repeat(auto-fill,minmax(42px,1fr)); gap:6px; margin-top:12px}
 .slot {height:48px; border-radius:8px; border:2px solid; display:flex; flex-direction:column; align-items:center;
   justify-content:center; font-size:10px; font-weight:700; line-height:1.1}
-.slot span {font-size:16px}
+.slot span {display:flex; align-items:center; justify-content:center; height:24px; font-size:16px}
+.ic {vertical-align:-5px; flex:none}
+.chip .ic {vertical-align:-3px}
+.slot .ic {vertical-align:middle}
 .s-libre {border-color:var(--verde); color:var(--verde); background:var(--l-bg)}
 .s-ocupado {border-color:var(--rojo); background:var(--o-bg); color:var(--rojo)}
 .s-visita {border-color:var(--morado); color:var(--morado); background:var(--r-bg)}
 .s-mant {border-color:var(--amarillo); color:#b45309; background:repeating-linear-gradient(45deg,var(--e-bg),var(--e-bg) 6px,rgba(245,166,10,.28) 6px,rgba(245,166,10,.28) 12px)}
 .zmant {margin-top:10px; border:2px solid var(--amarillo); background:var(--e-bg); color:var(--txt); border-radius:12px; padding:8px 12px; font-size:13px; font-weight:600}
+.banner-exc {display:flex; gap:12px; align-items:flex-start; font-weight:500}
+.banner-exc ul {margin:4px 0 0; padding-left:18px}
+.banner-sub {font-size:12.5px; opacity:.85; margin-top:4px}
 .banner.mant {background:var(--e-bg); border-color:var(--amarillo)}
 .s-accesible {border-color:#06b6d4; color:#06b6d4; background:var(--r-bg)}
 .s-embarazada {border-color:#ec4899; color:#ec4899; background:var(--r-bg)}
 .s-espera {border-color:var(--amarillo); color:var(--amarillo); background:var(--e-bg)}
+.mapa-card {background:var(--card); border:1px solid var(--borde); border-radius:18px; padding:14px; margin-bottom:14px; box-shadow:var(--sombra)}
+.mapa-head {display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap; margin-bottom:10px}
+.mapa-head strong {font-size:16px; color:var(--txt)}
+.mapa-head span {font-size:12px; color:var(--txt2)}
+.mapa {display:block; width:100%; height:auto; border-radius:12px}
+.mapa text {font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.mapa .llena {animation:pulso-zona 1.2s infinite}
+@keyframes pulso-zona {50% {stroke-opacity:.35}}
+.mapa-credito {font-size:11px; color:var(--txt2); margin-top:6px; text-align:right}
+.analisis {background:var(--card); border:1px solid var(--borde); border-radius:18px; padding:14px; margin-bottom:14px; box-shadow:var(--sombra)}
+.analisis .mapa-head strong {font-size:16px; color:var(--txt)}
+.an-grid {display:grid; grid-template-columns:minmax(220px,1fr) 2fr; gap:14px}
+@media (max-width:760px) {.an-grid {grid-template-columns:1fr}}
+.an-rec {background:linear-gradient(135deg,#1f2fd1,#6d28d9); color:#fff; border-radius:14px; padding:14px 16px; display:flex; flex-direction:column; gap:4px; justify-content:center}
+.an-rec small {font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; opacity:.85}
+.an-rec b {font-size:24px; line-height:1.15}
+.an-rec span {font-size:13px; opacity:.95}
+.an-rec em {font-style:normal; font-size:12px; opacity:.9}
+.an-ind {height:8px; background:rgba(255,255,255,.25); border-radius:99px; overflow:hidden; margin-top:6px}
+.an-ind i {display:block; height:100%; background:#5ef2b8; border-radius:99px; transition:width .6s}
+.an-fila {display:grid; grid-template-columns:22px 92px 1fr 70px 96px 112px; align-items:center; gap:8px; padding:5px 8px; border-radius:10px; font-size:13px; color:var(--txt)}
+.an-fila.mejor {background:var(--l-bg); outline:2px solid var(--verde)}
+.an-fila .bar {margin-top:0}
+.an-nom, .an-lib {color:var(--txt2)}
+.an-fila em {font-style:normal; font-size:12px; color:var(--txt2)}
+.an-t {font-size:11px; font-weight:700; border-radius:99px; padding:2px 8px; text-align:center; border:1px solid var(--borde)}
+.an-t.baja {color:var(--rojo); border-color:var(--rojo); background:var(--o-bg)}
+.an-t.sube {color:var(--verde); border-color:var(--verde); background:var(--l-bg)}
+.an-t.igual {color:var(--azul); border-color:var(--azul); background:var(--r-bg)}
+@media (max-width:760px) {.an-fila {grid-template-columns:20px 1fr 90px; row-gap:2px} .an-fila .bar, .an-fila em, .an-nom {display:none}}
+.an-notas {margin:10px 0 0; padding-left:20px; font-size:13px; color:var(--txt)}
 .leyenda {display:flex; flex-wrap:wrap; gap:14px; font-size:13px; color:var(--txt2); padding:4px 4px 12px}
 .leyenda i {display:inline-block; width:14px; height:14px; border-radius:4px; margin-right:6px; vertical-align:-2px; border:2px solid}
 .hero {text-align:center; padding:8px 0 4px}
@@ -99,11 +136,44 @@ CSS = """<style>
 [data-testid="stSidebar"] .stButton > button {justify-content:flex-start; text-align:left; background:transparent; border:0; border-radius:10px; padding:.6rem .9rem; font-weight:600}
 [data-testid="stSidebar"] .stButton > button:hover {background:rgba(255,255,255,.1)}
 [data-testid="stSidebar"] .stButton > button[kind="primary"] {background:rgba(255,255,255,.16); border-left:4px solid #5ef2b8}
-[data-testid="stSidebar"] [data-baseweb="select"] > div {background:rgba(255,255,255,.12) !important; border-color:rgba(255,255,255,.25) !important}
-[data-testid="stSidebar"] [data-baseweb="select"] svg {fill:#fff}
+/* Lista «Escenario»: fondo azul oscuro y texto blanco (antes quedaba blanco sobre blanco) */
+[data-testid="stSidebar"] [data-baseweb="select"] > div {border:1px solid rgba(255,255,255,.35) !important; border-radius:10px !important}
+/* fondo azul y letras blancas en TODOS los niveles del selector (Streamlit pone el fondo claro en un elemento interno) */
+[data-testid="stSidebar"] [data-baseweb="select"], [data-testid="stSidebar"] [data-baseweb="select"] * {background-color:#13307a !important;
+  color:#ffffff !important; -webkit-text-fill-color:#ffffff !important; font-weight:600; opacity:1 !important}
+[data-testid="stSidebar"] [data-baseweb="select"] svg {fill:#ffffff !important; background:transparent !important}
+/* lista que se abre al tocar el selector: fondo blanco y letras oscuras para que siempre se lean */
+[data-baseweb="popover"] ul, [data-baseweb="popover"] li, [data-baseweb="popover"] [role="option"] {background-color:#ffffff !important; color:#14213d !important; -webkit-text-fill-color:#14213d !important}
+[data-baseweb="popover"] li:hover, [data-baseweb="popover"] [aria-selected="true"] {background-color:#e3e8f2 !important}
+[data-testid="stSidebar"] label p {color:#dbe6ff !important; font-weight:600}
 .side-brand {display:flex; align-items:center; gap:12px; padding:6px 4px 12px}
 .side-brand b {display:block; font-size:17px; color:#fff}
 .side-brand span {font-size:12px; opacity:.8}
 .side-user {background:rgba(255,255,255,.08); border-radius:12px; padding:10px 14px; margin-bottom:12px; font-weight:600}
 .side-user small {opacity:.8; font-weight:400}
+.side-resumen {background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14); border-radius:14px; padding:10px 12px; margin:6px 0 10px}
+.side-sem {display:flex; align-items:center; gap:8px; font-size:14px}
+.side-sem i {width:12px; height:12px; border-radius:50%; background:var(--c); box-shadow:0 0 0 0 var(--c); animation:latido-sem 1.6s infinite}
+.side-sem.verde {--c:#10c98a} .side-sem.amarillo {--c:#f5a60a} .side-sem.rojo {--c:#f2406a}
+.side-sem span {margin-left:auto; font-size:12px; opacity:.85}
+@keyframes latido-sem {70% {box-shadow:0 0 0 7px transparent} 100% {box-shadow:0 0 0 0 transparent}}
+.side-nums {display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:10px 0 8px}
+.side-nums div {background:rgba(255,255,255,.07); border-radius:10px; padding:6px 8px; display:flex; flex-direction:column; align-items:flex-start; gap:0}
+.side-nums .ic {color:#10c98a; background:#ffffff; border-radius:8px; padding:3px; margin-bottom:2px; box-sizing:content-box}
+.side-nums b {font-size:24px; line-height:1.1; color:#fff !important}
+.side-nums small {font-size:11px; opacity:.8}
+.side-mejor {font-size:12.5px; line-height:1.3}
+.side-acerca {font-size:13px; line-height:1.4}
+.side-acerca small {opacity:.7; font-size:11px; text-transform:uppercase; letter-spacing:.05em}
+.side-acerca ul {margin:4px 0 8px; padding-left:18px}
+.side-acerca p {margin:6px 0}
+.aviso-bot {text-align:center; font-size:12px; color:var(--txt2); margin:14px 0 4px}
+.side-links {margin:4px 0 10px}
+.side-tit {font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; opacity:.75; margin:2px 4px 6px}
+.side-link {display:flex; align-items:center; gap:10px; padding:7px 10px; margin-bottom:6px; border-radius:12px; text-decoration:none !important;
+  background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12); transition:background .2s, transform .2s}
+.side-link:hover {background:rgba(255,255,255,.16); transform:translateX(3px)}
+.side-link span {display:flex; flex-direction:column; line-height:1.2}
+.side-link small {font-size:11px; opacity:.75; color:#dbe6ff !important}
+.side-link b {font-size:14px; color:#ffffff !important}
 </style>"""

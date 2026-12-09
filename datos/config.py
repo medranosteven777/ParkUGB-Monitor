@@ -38,13 +38,14 @@ ROLES = {"estudiante": "Estudiante", "docente": "Docente", "vigilante": "Vigilan
          "monitor": "Monitoreo", "administrador": "Administrador"}
 PERMISOS = {  # pestañas visibles por rol
     "estudiante": ("panel", "bot"),
-    "docente": ("panel", "bot"),
-    "vigilante": ("panel", "vigilantes", "reservas", "bot"),
-    "monitor": ("panel", "historial", "reservas", "mantenimiento", "bot"),
-    "administrador": ("panel", "vigilantes", "reservas", "mantenimiento", "historial", "usuarios", "bot"),
+    "docente": ("panel", "excursiones", "bot"),
+    "vigilante": ("panel", "vigilantes", "reservas", "excursiones", "bot"),
+    "monitor": ("panel", "historial", "reservas", "mantenimiento", "excursiones", "bot"),
+    "administrador": ("panel", "vigilantes", "reservas", "mantenimiento", "excursiones", "historial", "usuarios", "bot"),
 }
 ROLES_REGISTRAN = ("vigilante", "administrador")        # registran entradas/salidas y crean reservas
 ROLES_MANTENIMIENTO = ("monitor", "administrador")      # marcan espacios en mantenimiento o construcción
+ROLES_EXCURSIONES = ("docente", "administrador")       # programan excursiones; vigilantes y monitoreo solo las consultan
 MOTIVOS_MANTENIMIENTO = ("Mantenimiento", "Construcción", "Limpieza", "Otro")
 
 # Cuentas de demostración (usuario, nombre, rol, aula —no se usa—, contraseña)
@@ -56,10 +57,50 @@ USUARIOS_DEMO = [
     ("admin", "Administrador UGB", "administrador", None, "Admin123"),
 ]
 
-FRASE_ALERTA = "Alerta. Parqueos llenos. Avisar a los vigilantes."
-FRASE_ALERTA_MOTOS = "Alerta. Parqueo de motocicletas lleno. Avisar a los vigilantes."
-FRASE_PRUEBA = "Prueba de voz. El sistema de alertas está funcionando."
-SALUDO_BOT = ("Hola, soy Gerardo Bot, el asistente virtual de la Universidad Gerardo Barrios. "
-              "Pregúnteme por los parqueos de autos y motos, los espacios accesibles, el mantenimiento o las zonas.")
+FRASE_ALERTA = "¡Atención, equipo UGB! Los parqueos de autos están llenos. Vigilantes, por favor avisen a los conductores y diríjanlos a la zona de espera."
+FRASE_ALERTA_MOTOS = "¡Atención, equipo UGB! El parqueo de motocicletas está lleno. Vigilantes, por favor avisen a los motociclistas."
+FRASE_PRUEBA = "¡Hola, comunidad UGB! La voz de ParkUGB Monitor funciona de maravilla. ¡Vamos con toda!"
+SALUDO_BOT = ("¡Hola! ¡Qué gusto saludarte! Soy Gerardo Bot, tu asistente virtual de la Universidad Gerardo Barrios. "
+              "Pregúntame por los parqueos de autos y motos, los espacios accesibles, el mantenimiento o las zonas. ¡Aquí estoy para ayudarte!")
 REPETIR_CADA = 30          # segundos entre repeticiones de la alerta de voz mientras siga lleno
 INTERVALO_HISTORIAL = 10   # segundos entre registros del historial
+
+
+# Contacto de la universidad que se muestra en el menú lateral: (icono, título, texto visible, enlace).
+# Para agregar otro basta con añadir una línea aquí (iconos disponibles en interfaz/iconos.py).
+CONTACTOS_UGB = (
+    ("facebook", "Facebook", "ugboficial", "https://www.facebook.com/ugboficial"),
+    ("telefono", "Teléfono", "2645 6500", "tel:+50326456500"),
+    ("web", "Sitio web", "ugb.edu.sv", "https://ugb.edu.sv/quienes-somos/"),
+    ("ubicacion", "Cómo llegar", "Ver en Google Maps", "https://www.google.com/maps/search/?api=1&query=Universidad+Gerardo+Barrios"),
+)
+
+# «Acerca del proyecto» (menú lateral)
+PROYECTO = {
+    "nombre": "ParkUGB Monitor 2.0",
+    "materia": "Programación Computacional III · Ciclo 2-2026",
+    "grupo": "A2SSPO1",
+    "docente": "Ing. Willian Alexis Montes Girón",
+    "equipo": ("Melvin Lizandro Castro Sorto", "Luis Jeovanny Majano Rivera",
+               "Steven Moises Medrano Arbaiza", "William Edgardo Vasquez Lopez"),
+}
+
+# «Cómo usar»: qué hace cada pestaña (se muestran solo las que el rol puede ver)
+AYUDA_PAGINAS = {
+    "panel": "Mapa del campus en vivo: verde es libre y rojo ocupado. Toque una zona para ampliarla; la tarjeta de tendencias dice cuál conviene y cuándo se llena.",
+    "vigilantes": "Registre la llegada y la salida de los vehículos.",
+    "reservas": "Reserve parqueo con solo el nombre y el día (por ejemplo «Visita del Ministerio de Educación»): el sistema asigna el espacio.",
+    "mantenimiento": "Marque espacios en mantenimiento o construcción y termínelos cuando acaben.",
+    "historial": "Gráficas de ocupación, hora pico, eventos y descarga en CSV.",
+    "usuarios": "Cree, edite y desactive cuentas.",
+    "excursiones": "Los docentes registran sus excursiones (día, hora y buses); vigilantes y monitoreo ven cuándo habrá buses en la calle.",
+    "bot": "Pregunte a Gerardo Bot por zonas, motos, pronósticos o dónde estacionar.",
+}
+
+
+# ---------- Calle de abordaje y buses (calle principal, fuera del parqueo) ----------
+# Esa calle ya no se usa para motos (están dentro del campus, zona D): queda una bahía para que Uber o taxi dejen a los
+# estudiantes sin generar tráfico y lugares para los buses de las excursiones.
+LUGARES_BUSES = 3                 # buses que caben a la vez en la calle
+MINUTOS_ABORDAJE = 2              # tiempo máximo para subir o bajar a un estudiante en la bahía de abordaje
+ANTICIPACION_BUS = 30             # minutos antes de la salida en que el bus ya espera en la calle

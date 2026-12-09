@@ -4,7 +4,13 @@
 - `datos/`: configuración (zonas, cupos, roles, permisos) y acceso a SQLite.
 - `fuente_datos/`: simulador de sensores. Para usar sensores reales basta con producir la misma lista de espacios `{id, zona, tipo, ocupado, reserva, mantenimiento}`.
 - `logica/`: reglas puras (sin Streamlit), por eso son probables con pytest.
-- `interfaz/`: HTML/CSS, páginas y voz.
+- `interfaz/`: HTML/CSS, mapa ilustrado SVG (`mapa_svg.py`), páginas y voz.
+- `interfaz/iconos.py`: iconos propios en SVG (sin emojis).
+- `logica/acciones.py`: acciones del clic derecho (Libre, Mantenimiento, Reserva) con permisos por rol validados en el servidor.
+- `interfaz/componente_espacios/index.html` y `interfaz/espacios_menu.py`: componente de Streamlit (protocolo estándar de componentes) con selección de espacios y menú contextual.
+- `logica/excursiones.py`: excursiones de los docentes, validación y límite de buses en la calle (3 lugares) según el horario.
+- `logica/analisis.py`: análisis de tendencias (regresión lineal sobre las últimas lecturas), pronóstico de llenado por zona, índice de recomendación y observaciones.
+- `datos/mapa.py`: geometría del mapa (bloques de espacios por zona, numeración y vistas ampliadas).
 
 ## Base de datos (SQLite, `datos/parkugb.db`)
 `usuarios`, `reservas`, `mantenimientos`, `historial`, `eventos`. Si ocurre un error de base de datos la app no se detiene: las funciones devuelven valores vacíos y registran el error.
@@ -23,4 +29,4 @@ Contraseñas con PBKDF2-HMAC-SHA256, sal aleatoria de 16 bytes y 120 000 iteraci
 - La alerta de voz se dice al llenarse y se repite cada 30 s mientras siga lleno (autos y motos por separado).
 
 ## Pruebas
-`python3 -m pytest` (44 pruebas: lógica, base de datos, autenticación, flujo de reservas y recorrido de cada rol con Streamlit simulado).
+`python3 -m pytest` (85 pruebas: lógica, base de datos, autenticación, flujo de reservas y recorrido de cada rol con Streamlit simulado).

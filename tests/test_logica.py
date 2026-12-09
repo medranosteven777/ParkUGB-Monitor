@@ -175,7 +175,9 @@ def test_estado_avanza_con_minimo():
 
 
 def test_voz():
-    assert frase_a_decir(True, False, (False, False), 100, 0) == "Alerta. Parqueos llenos. Avisar a los vigilantes."
+    from datos.config import FRASE_ALERTA
+    assert frase_a_decir(True, False, (False, False), 100, 0) == FRASE_ALERTA
+    assert "llenos" in FRASE_ALERTA.lower() and "vigilantes" in FRASE_ALERTA.lower()
     assert frase_a_decir(True, False, (True, False), 110, 100) == ""
     assert frase_a_decir(True, False, (True, False), 140, 100)
     assert "motocicletas" in frase_a_decir(False, True, (False, False), 100, 0)
@@ -190,7 +192,7 @@ def test_asistente():
     mantenimiento.poner(esp, "B", 1, 4, "Mantenimiento")
     assert "Zona B" in responder("hay mantenimiento?", esp)
     assert "Autos" in responder("cuantos espacios libres hay", esp)
-    assert "No entendí" in responder("xyzzy", esp)
+    assert "no entendí" in responder("xyzzy", esp).lower()
 
 
 def test_estadisticas():
@@ -198,3 +200,22 @@ def test_estadisticas():
                       {"hora": "2026-11-28 09:00:00", "ocupados": 90, "total": 100}])
     assert hora_pico(df) == (9, 90.0)
     assert hora_pico(a_dataframe([])) is None
+
+
+def test_asistente_con_tono_alegre_y_palabras_clave():
+    esp = crear_espacios()
+    for _ in range(30):                                   # las aperturas y cierres son aleatorios: las cifras no deben faltar nunca
+        assert "libres de" in responder("cuántos espacios libres hay", esp)
+    assert responder("gracias", esp)
+    assert "tip" in responder("dame un tip", esp).lower()
+    assert responder("hola", esp).startswith("¡Hola!")
+    for _ in range(20):                                   # la despedida cambia al azar: se evalúa cada respuesta completa
+        adios = responder("adiós", esp)
+        assert "Hasta" in adios or "Nos vemos" in adios
+
+
+def test_la_voz_elige_voz_en_espanol_y_habla_por_frases():
+    from interfaz.voz import html_voz
+    js = html_voz(1, "¡Hola! ¿Cómo estás?")
+    assert "getVoices" in js and "pitch" in js and "es-MX" in js and "Hola" in js
+    assert html_voz(1, "") .count("speak(u)") == 1          # el script existe pero sale si no hay texto

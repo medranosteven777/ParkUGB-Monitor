@@ -1,5 +1,6 @@
 """Reservas para visitas. El vigilante elige cualquier espacio general libre (no los de discapacidad ni embarazadas)."""
 import re
+from datetime import datetime
 
 from datos.config import ZONA_MOTOS, ZONAS_CARRO
 
@@ -63,3 +64,52 @@ def marcar_llegada(espacios, espacio_id):
 def liberar(espacios, espacio_id):
     e = _buscar(espacios, espacio_id)
     e["ocupado"], e["reserva"] = False, None
+
+
+# ---------- reserva simple: nombre, día y parqueo asignado ----------
+DIAS = ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
+MESES = ("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre")
+
+
+def dia_texto(fecha):
+    """'2026-12-01' -> 'martes 1 de diciembre'."""
+    try:
+        d = datetime.strptime(fecha, "%Y-%m-%d")
+    except (TypeError, ValueError):
+        return "sin fecha"
+    return f"{DIAS[d.weekday()]} {d.day} de {MESES[d.month - 1]}"
+
+
+def validar_simple(nombre, fecha, hoy=None):
+    """Errores de una reserva simple (lista vacía si todo está bien)."""
+    hoy = hoy or datetime.now().strftime("%Y-%m-%d")
+    errores = []
+    if len((nombre or "").strip()) < 3:
+        errores.append("Escriba el nombre de la reserva, por ejemplo «Visita del Ministerio de Educación».")
+    try:
+        datetime.strptime(fecha or "", "%Y-%m-%d")
+        if fecha < hoy:
+            errores.append("El día no puede ser anterior a hoy.")
+    except (ValueError, TypeError):
+        errores.append("Elija el día de la reserva.")
+    return errores
+
+
+def candidatos(espacios, zona, reservados_ese_dia=(), solo_libres=True):
+    """Ids de los espacios generales de la zona que se pueden reservar. `reservados_ese_dia`: ya reservados para ese día;
+    `solo_libres`: para el día de hoy, además deben estar libres ahora."""
+    return sorted(e["id"] for e in espacios
+                  if e["zona"] == zona and e["tipo"] in TIPOS_RESERVABLES and not e.get("mantenimiento") and e["id"] not in reservados_ese_dia
+                  and (not solo_libres or (not e["ocupado"] and not e.get("reserva"))))
+
+
+def asignar(espacios, zona, cantidad, reservados_ese_dia=(), solo_libres=True):
+    """Elige `cantidad` espacios de la zona, juntos si es posible. Devuelve la lista de ids (puede ser más corta si no hay suficientes)."""
+    libres = candidatos(espacios, zona, reservados_ese_dia, solo_libres)
+    if cantidad <= 1 or len(libres) <= cantidad:
+        return libres[:cantidad]
+    numeros = [int(i[1:]) for i in libres]
+    for i in range(len(libres) - cantidad + 1):                     # primero un tramo seguido
+        if numeros[i + cantidad - 1] - numeros[i] == cantidad - 1:
+            return libres[i:i + cantidad]
+    return libres[:cantidad]

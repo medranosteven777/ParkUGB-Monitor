@@ -24,7 +24,7 @@ W, H = letter
 INTEGRANTES = [("Melvin Lizandro Castro Sorto", "SMSS018725"), ("Luis Jeovanny Majano Rivera", "SMSS025725"),
                ("Steven Moises Medrano Arbaiza", "SMSS025425"), ("William Edgardo Vasquez Lopez", "SMSS020525")]
 DOCENTE = "Ing. Willian Alexis Montes Girón"
-PRUEBAS = 44
+PRUEBAS = 85
 
 # ---------- estilos ----------
 P = ParagraphStyle("P", fontName="Helvetica", fontSize=10, leading=14.5, alignment=4, textColor=colors.HexColor("#1f2937"), spaceAfter=5)
@@ -198,7 +198,7 @@ def contenido(paginas):
     h2("2.2", "Objetivos específicos y su cumplimiento")
     A(tabla([
         ["Objetivo específico (primer avance)", "Estado", "Evidencia en el sistema"],
-        ["Mostrar el estado de cada espacio (libre, ocupado o reservado) agrupado por zonas del campus.", "Cumplido", "Panel en vivo con seis zonas y leyenda de colores."],
+        ["Mostrar el estado de cada espacio (libre, ocupado o reservado) agrupado por zonas del campus.", "Cumplido", "Panel en vivo con mapa ilustrado del campus (cada espacio numerado, ampliable por zona), seis zonas y leyenda de colores."],
         ["Calcular y mostrar el porcentaje de ocupación de cada zona y del parqueo completo, de forma automática.", "Cumplido", "Barras y porcentajes por zona; actualización cada 2 segundos."],
         ["Alertar a los vigilantes cuando el parqueo se llene y recomendar una zona de espera.", "Cumplido", "Aviso en pantalla y alerta de voz (autos y motocicletas)."],
         ["Asignar a un docente que llega tarde el espacio reservado más cercano a su aula.", "Modificado", "Reemplazado por nuevas prioridades (ver sección 7)."],
@@ -247,7 +247,7 @@ def contenido(paginas):
     # 4
     h1("4", "Justificación de las tecnologías")
     A(Paragraph("Todas las librerías son libres y gratuitas. El sistema combina componentes que pide la materia: interfaz web, análisis y "
-                "visualización de datos, y automatización de procesos (alertas, recomendaciones y asistente virtual). No usa APIs externas ni necesita internet.", P))
+                "visualización de datos, y automatización de procesos (alertas, recomendaciones y asistente virtual). El sistema no depende de APIs externas ni de modelos de inteligencia artificial: Gerardo Bot es un asistente basado en reglas, procesamiento de texto y estadística (regresión lineal sobre las lecturas recientes) que pronostica cuándo se llena cada zona y recomienda la mejor opción.", P))
     A(tabla([
         ["Tecnología", "Para qué se usa", "Por qué se eligió"],
         ["Python 3", "Lenguaje principal de todo el proyecto.", "Es el lenguaje de la materia, es legible y tiene librerías para interfaz y datos."],
@@ -281,12 +281,15 @@ def contenido(paginas):
         ["RF12", "Iniciar sesión con cinco roles y mostrar a cada uno solo sus opciones.", "Alta", "Nuevo · Completado"],
         ["RF13", "Zona D de motocicletas con su propio contador y alerta de zona llena.", "Alta", "Nuevo · Completado"],
         ["RF14", "Espacios prioritarios para personas con discapacidad y mujeres embarazadas.", "Alta", "Nuevo · Completado"],
-        ["RF15", "Reservar espacios para visitas mediante un formulario del vigilante, con registro y estados.", "Alta", "Nuevo · Completado"],
+        ["RF15", "Reservar parqueo con solo nombre y día (el sistema asigna el espacio), con registro y estados.", "Alta", "Nuevo · Completado"],
+        ["RF23", "Menú de clic derecho sobre cada espacio (Libre, Mantenimiento, Reserva) con opciones distintas según el rol.", "Alta", "Nuevo · Completado"],
         ["RF16", "Registrar manualmente entradas y salidas por zona y categoría.", "Media", "Nuevo · Completado"],
         ["RF17", "Marcar espacios en mantenimiento o construcción con alerta en el panel.", "Alta", "Nuevo · Completado"],
         ["RF18", "Asistente virtual Gerardo Bot con respuestas por texto y voz.", "Media", "Nuevo · Completado"],
         ["RF19", "Alertas de voz cuando el parqueo de autos o de motos se llena.", "Media", "Nuevo · Completado"],
         ["RF20", "Administrar usuarios: crear cuentas, activar o desactivar y cambiar contraseñas.", "Media", "Nuevo · Completado"],
+        ["RF21", "Calle de abordaje y buses: bahía para que Uber o taxi dejen a los estudiantes (máximo 2 minutos) y 3 lugares para buses.", "Alta", "Nuevo · Completado"],
+        ["RF22", "Los docentes registran excursiones (día, hora, buses y estudiantes); vigilantes y monitoreo las consultan y el mapa marca los buses.", "Alta", "Nuevo · Completado"],
     ]
     A(tabla(rf, [1.3 * cm, 10.0 * cm, 1.8 * cm, 3.8 * cm]))
     A(Spacer(1, 6))
@@ -302,7 +305,7 @@ def contenido(paginas):
         ["RNF07", "Documentación: README, manual de usuario y documentación técnica.", "Media"],
         ["RNF08", "Seguridad: las contraseñas se guardan con PBKDF2-SHA256 y sal, y cada rol solo accede a sus funciones.", "Alta"],
         ["RNF09", "Adaptabilidad: el diseño se adapta al tema claro u oscuro del dispositivo.", "Baja"],
-        ["RNF10", "Autonomía: la voz y el asistente funcionan sin internet ni APIs externas.", "Media"],
+        ["RNF10", "Autonomía: el sistema y la voz funcionan sin internet; Gerardo Bot y el análisis de tendencias también funcionan sin internet.", "Media"],
     ]
     A(tabla(rnf, [1.5 * cm, 13.6 * cm, 1.8 * cm]))
 
@@ -313,9 +316,9 @@ def contenido(paginas):
     A(tabla([
         ["Rol", "Usuario / contraseña de demostración", "Opciones del menú"],
         ["Estudiante", "estudiante / Estudiante123", "Panel, Gerardo Bot"],
-        ["Docente", "docente / Docente123", "Panel, Gerardo Bot"],
-        ["Vigilante", "vigilante / Vigilante123", "Panel, Vigilantes, Reservas, Gerardo Bot"],
-        ["Monitoreo", "monitor / Monitor123", "Panel, Reservas, Mantenimiento, Historial, Gerardo Bot"],
+        ["Docente", "docente / Docente123", "Panel, Excursiones, Gerardo Bot"],
+        ["Vigilante", "vigilante / Vigilante123", "Panel, Vigilantes, Reservas, Excursiones (consulta), Gerardo Bot"],
+        ["Monitoreo", "monitor / Monitor123", "Panel, Reservas, Mantenimiento, Excursiones (consulta), Historial, Gerardo Bot"],
         ["Administrador", "admin / Admin123", "Todas, incluida la administración de usuarios"],
     ], [3.0 * cm, 5.4 * cm, 8.5 * cm]))
     A(Spacer(1, 5))
@@ -329,9 +332,9 @@ def contenido(paginas):
     A(tabla([
         ["Aspecto", "Primer avance", "Segundo avance", "Motivo"],
         ["Docentes", "Espacios reservados para docentes en las zonas A, B, C y D, y asignación del espacio más cercano al aula (RF06 y RF07).",
-         "Los docentes ya no tienen espacios propios ni asignación. Ven el panel y el asistente como cualquier usuario.",
+         "Los docentes ya no tienen espacios propios ni asignación. Ahora programan sus excursiones en la pestaña Excursiones, y los buses usan la calle de abordaje.",
          "Se priorizó a estudiantes, visitas, personas con discapacidad y mujeres embarazadas."],
-        ["Reservas", "Reserva de espacios para docentes.", "Reservas exclusivas para visitas. El vigilante toca el espacio en el mapa y llena un formulario; queda un registro.",
+        ["Reservas", "Reserva de espacios para docentes.", "Reservas simples: solo nombre y día, el sistema asigna el parqueo y queda un registro; también con clic derecho en el panel.",
          "Control de las visitas desde la entrada."],
         ["Zonas", "A 40, B 40, C 150, D Enfermería 90 y E Espera 40.", "A 40, B 50, C 150, D Motocicletas 30, E Enfermería 100 y F Espera 40 (410 espacios).",
          "Se agregó la zona de motocicletas y se ajustaron las capacidades."],
@@ -345,8 +348,8 @@ def contenido(paginas):
     h1("8", "Descripción de funcionalidades")
     funcs = [
         ("Inicio de sesión por rol", "Cinco accesos. Si el usuario elige un acceso que no corresponde a su cuenta, el sistema se lo indica. Las cuentas se pueden desactivar."),
-        ("Panel en vivo", "Tarjetas de autos, motocicletas, accesibles, embarazadas, reservados y en mantenimiento; aviso verde o rojo según haya espacio; ocupación por zona; últimas alertas."),
-        ("Reservas de visitas", "El vigilante elige tipo de vehículo y zona, toca el espacio libre en el mapa y registra nombre, documento, teléfono, placa, a quién visita, motivo y duración. Estados: Reservada, En curso, Finalizada y Cancelada; el registro se filtra y descarga en CSV."),
+        ("Panel en vivo", "Tarjetas de autos, motocicletas, accesibles, embarazadas, reservados y en mantenimiento; aviso verde o rojo según haya espacio; ocupación por zona; mapa ilustrado del campus con cada espacio numerado (A-001…) que se amplía al elegir una zona; últimas alertas."),
+        ("Reservas", "Solo se escribe el nombre (por ejemplo, Visita del Ministerio de Educación) y el día; el sistema asigna el parqueo. Las reservas de otro día se activan solas ese día. Estados: Reservada, Finalizada y Cancelada; el registro se filtra y descarga en CSV. También se reserva con clic derecho sobre un espacio del panel."), ("Clic derecho en el panel", "Vigilantes, monitoreo y administrador seleccionan uno o varios espacios y eligen Libre, Mantenimiento o Reserva; cada rol ve solo sus opciones y el servidor las valida de nuevo."),
         ("Registro de vigilantes", "Entradas y salidas manuales por zona y categoría (general, discapacidad, embarazada)."),
         ("Mantenimiento y construcción", "Se bloquean rangos de espacios (por ejemplo, zona C del 1 al 4). Salen en amarillo con la leyenda «en mantenimiento», dejan de contarse como disponibles y aparecen en una alerta del panel."),
         ("Historial y estadísticas", "Ocupación media, hora pico, gráficas, eventos recientes y descarga en CSV."),
@@ -365,7 +368,7 @@ def contenido(paginas):
     A(tabla([
         ["Tabla", "Contenido"],
         ["usuarios", "Cuentas: usuario, nombre, rol, contraseña protegida (sal y hash) y estado activo."],
-        ["reservas", "Reservas de visitas: datos de la visita, vehículo, placa, zona, espacio, duración, estado y vigilante."],
+        ["reservas", "Reservas: nombre, día, zona, espacio asignado, estado y quién la registró."],
         ["mantenimientos", "Rangos de espacios en mantenimiento o construcción, motivo, estado y quién lo registró."],
         ["historial", "Ocupación registrada periódicamente, para las gráficas y la hora pico."],
         ["eventos", "Alertas y movimientos: zona llena, reservas, mantenimientos y registros manuales."],
@@ -388,7 +391,7 @@ def contenido(paginas):
     A(PageBreak())
     h1("12", "Anexos: capturas de pantalla")
     caps = ["Pantalla de inicio de sesión con los cinco accesos", "Panel en vivo (tema claro)", "Panel en vivo (tema oscuro)",
-            "Zona D de motocicletas y espacios prioritarios", "Reservas: mapa para elegir el espacio", "Reservas: formulario y registro",
+            "Zona D de motocicletas y espacios prioritarios", "Menú de clic derecho en el panel", "Reservas: nombre, día y registro",
             "Registro de entradas y salidas (vigilante)", "Mantenimiento: marcar espacios", "Panel con alerta de mantenimiento",
             "Historial y estadísticas", "Administración de usuarios", "Gerardo Bot", "Alerta de parqueo lleno", "Menú lateral y cierre de sesión"]
     for i, c in enumerate(caps, 1):

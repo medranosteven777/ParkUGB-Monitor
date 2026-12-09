@@ -1,9 +1,11 @@
 """Estado compartido de los espacios. Todos los usuarios conectados ven el mismo estado."""
 import threading
 import time
+from collections import deque
 
 from datos.config import ESCENARIOS
 from fuente_datos.simulador import crear_espacios, simular_paso
+from logica.analisis import tomar_muestra
 from logica.ocupacion import resumen_general, zonas_llenas
 
 
@@ -15,6 +17,9 @@ class Estado:
         self.escenario = "Flujo normal"
         self.ultimo_paso = 0.0
         self.ultimo_historial = 0.0
+        self.ultima_sync_reservas = 0.0
+        self.muestras = deque(maxlen=90)       # tendencia reciente de espacios libres por zona (ver logica/analisis.py)
+        self.muestras.append(tomar_muestra(espacios, time.time()))
         self._marcar_base()
 
     def _marcar_base(self):
@@ -29,6 +34,7 @@ class Estado:
                 return False
             simular_paso(self.espacios, ESCENARIOS[self.escenario])
             self.ultimo_paso = ahora
+            self.muestras.append(tomar_muestra(self.espacios, ahora))
             return True
 
     def eventos_nuevos(self):
@@ -61,15 +67,39 @@ class Estado:
             self.espacios[:] = crear_espacios()
             _aplicar_reservas(self.espacios, reservas_activas)
             _aplicar_mantenimientos(self.espacios, mantenimientos)
+            self.muestras.clear()
             self._marcar_base()
 
 
-def _aplicar_reservas(espacios, reservas):
+def _aplicar_reservas(espacios, reservas, hoy=None):
+    """Marca los espacios con reserva vigente hoy (las reservas sin día se consideran de hoy)."""
+    hoy = hoy or time.strftime("%Y-%m-%d")
     por_id = {e["id"]: e for e in espacios}
     for r in reservas:
+        if r.get("fecha") and r["fecha"] != hoy:
+            continue
         e = por_id.get(r["espacio"])
         if e and e["tipo"] in ("normal", "moto"):
             e["reserva"], e["ocupado"] = r["id"], r["estado"] == "En curso"
+
+
+def sincronizar_reservas(estado, reservas_activas, hoy=None):
+    """Pone las reservas del día en el mapa y quita las que ya no corresponden (otro día, canceladas).
+    Devuelve los ids de las reservas que quedaron vencidas (de días anteriores) para marcarlas como finalizadas."""
+    hoy = hoy or time.strftime("%Y-%m-%d")
+    vigentes = {r["id"]: r for r in reservas_activas if not r.get("fecha") or r["fecha"] == hoy}
+    vencidas = [r["id"] for r in reservas_activas if r.get("fecha") and r["fecha"] < hoy]
+    with estado.lock:
+        for e in estado.espacios:
+            if e.get("reserva") and e["reserva"] not in vigentes:
+                e["reserva"] = None
+        por_id = {e["id"]: e for e in estado.espacios}
+        for r in vigentes.values():
+            e = por_id.get(r["espacio"])
+            if (r["estado"] == "Reservada" and e and e["tipo"] in ("normal", "moto") and not e.get("reserva")
+                    and not e.get("mantenimiento") and not e["ocupado"]):
+                e["reserva"] = r["id"]
+    return vencidas
 
 
 def _aplicar_mantenimientos(espacios, mantenimientos):
